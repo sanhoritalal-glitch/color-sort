@@ -42,25 +42,70 @@ button{flex:1;border:none;padding:13px;border-radius:14px;font-size:16px;font-we
   <div class="tube"><div class="color" data-color="gold" style="background:#FFD700"></div><div class="color" data-color="gold" style="background:#FFD700"></div><div class="color" data-color="purple" style="background:#9B5DE5"></div><div class="color" data-color="pink" style="background:#FF4D6D"></div></div>
 </div>
 
-<div class="btns"><button class="btn-new" onclick="location.reload()">🔄 مرحلة جديدة</button><button class="btn-undo" onclick="location.reload()">↩ تراجع</button></div>
+<div class="btns"><button class="btn-new" onclick="location.reload()">🔄 مرحلة جديدة</button><button class="btn-undo" onclick="undoMove()">↩ تراجع</button></div>
 <button class="btn-add" onclick="addTube()">➕ أنبوب إضافي</button>
 <div id="win"><div class="win-card"><div style="font-size:60px">🎉</div><h2>مبروووك! فزت!</h2><p>رتبت كل الألوان صح!</p><button onclick="location.reload()">العب تاني ➡️</button></div></div>
 
 <script>
-var selected=-1, moves=0, score=0;
+var selected=-1, moves=0, score=0, history=[], audioCtx=null;
+var colorHex={pink:'#FF4D6D',gold:'#FFD700',green:'#00C9A7',blue:'#4D96FF',purple:'#9B5DE5'};
+
+// --- الصوت رجع ---
+function getAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function clink(freq, delay){
+  try{
+    var ctx=getAudio(); var t=ctx.currentTime+delay;
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.2);
+  }catch(e){}
+}
+function soundSelect(){ clink(2800,0); }
+function soundMove(){ clink(3200,0); clink(2400,0.07); clink(3600,0.14); clink(2100,0.22); }
+function soundWin(){ clink(2800,0); clink(3400,0.12); clink(2600,0.24); clink(3800,0.36); clink(4200,0.5); }
+function soundBad(){ clink(900,0); }
+
 function getTubes(){ return document.querySelectorAll('.tube'); }
 function getColors(tube){ return tube.querySelectorAll('.color'); }
 function topColorOf(tube){
   var cols=getColors(tube);
   if(cols.length===0) return null;
-  return cols[0].dataset.color; // الفوق = الأول
+  return cols[0].dataset.color;
 }
 function clearSelected(){
   var tubes=getTubes();
   for(var i=0;i<tubes.length;i++) tubes[i].classList.remove('selected');
   selected=-1;
 }
+// احفظ شكل اللعبة قبل اي حركة
+function saveState(){
+  var tubes=getTubes(); var state=[];
+  for(var i=0;i<tubes.length;i++){
+    var cols=getColors(tubes[i]); var arr=[];
+    for(var k=0;k<cols.length;k++) arr.push(cols[k].dataset.color);
+    state.push(arr);
+  }
+  history.push(state);
+  if(history.length>50) history.shift();
+}
+// ارجع الشكل المحفوظ
+function restoreState(state){
+  var box=document.getElementById('tubes');
+  box.innerHTML='';
+  for(var i=0;i<state.length;i++){
+    var tube=document.createElement('div'); tube.className='tube';
+    for(var k=0;k<state[i].length;k++){
+      var c=document.createElement('div'); c.className='color'; c.dataset.color=state[i][k]; c.style.background=colorHex[state[i][k]];
+      tube.appendChild(c);
+    }
+    box.appendChild(tube);
+  }
+  clearSelected();
+}
+
 function clickTube(i){
+  try{ getAudio(); }catch(e){}
   var tubes=getTubes(); var tube=tubes[i];
   if(!tube) return;
   var colors=getColors(tube);
@@ -71,30 +116,44 @@ function clickTube(i){
       var same=true; for(var k=1;k<4;k++) if(colors[k].dataset.color!==c0) same=false;
       if(same) return;
     }
-    selected=i; tube.classList.add('selected');
+    selected=i; tube.classList.add('selected'); soundSelect();
   } else {
     if(selected===i){ clearSelected(); return; }
     var from=tubes[selected]; var to=tube;
     var fromColors=getColors(from); var toColors=getColors(to);
     if(fromColors.length===0){ clearSelected(); return; }
     var top=topColorOf(from);
-    // لو المقصود مليان او لونو مختلف، بدل الاختيار
     if(toColors.length===4 || (toColors.length>0 && topColorOf(to)!==top)){
+      soundBad();
       clearSelected(); selected=i; tube.classList.add('selected'); return;
     }
-    // عد كم لون متشابه فوق بعض
+    saveState(); // سجل قبل ما تفرغ
     var count=1;
     for(var k=1;k<fromColors.length && fromColors[k].dataset.color===top;k++) count++;
     var space=4-toColors.length; var move=Math.min(count,space);
     for(var m=0;m<move;m++){
-      var first=from.firstElementChild; // شيل من فوق
+      var first=from.firstElementChild;
       if(!first) break;
-      to.prepend(first); // حط فوق في الانبوب التاني
+      to.prepend(first);
     }
     clearSelected();
     moves++; document.getElementById('moves').innerText=moves;
+    soundMove();
     checkWin();
   }
+}
+// ده زر التراجع الصح: برجع حركة واحدة بس
+function undoMove(){
+  if(history.length===0){
+    document.getElementById('msg').innerText='مافي حركة ترجعها لسه! 😅';
+    soundBad(); return;
+  }
+  var last=history.pop();
+  restoreState(last);
+  if(moves>0) moves--;
+  document.getElementById('moves').innerText=moves;
+  document.getElementById('msg').innerText='رجعت حركة واحدة ↩';
+  soundMove();
 }
 function checkWin(){
   var tubes=getTubes(); var done=true;
@@ -107,13 +166,16 @@ function checkWin(){
   if(done){
     score+=150; document.getElementById('score').innerText=score;
     document.getElementById('win').classList.add('show');
+    soundWin();
   }
 }
 function addTube(){
+  saveState(); // عشان التراجع يشيل الانبوب الاضافي برضو
   clearSelected();
   var box=document.getElementById('tubes');
   var d=document.createElement('div'); d.className='tube';
   box.appendChild(d);
+  soundMove();
   document.getElementById('msg').innerText='تمت إضافة أنبوب جديد! كمّل لعب 🎯';
 }
 document.getElementById('tubes').addEventListener('click', function(e){
