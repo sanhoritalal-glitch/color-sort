@@ -7,7 +7,6 @@
 <meta name="description" content="لعبة رتب الألوان: انقل الألوان بين الأنابيب ورتب كل لون في أنبوب واحد — لعبة سنهوري!">
 <meta property="og:title" content="🎨 رتب الألوان">
 <meta property="og:description" content="انقل الألوان ورتبها — العب وتحدى أصحابك!">
-<meta property="og:theme-color" content="#150a2e">
 <meta property="og:url" content="https://sanhoritalal-glitch.github.io/color-sort/">
 <meta name="theme-color" content="#150a2e">
 <style>
@@ -31,7 +30,7 @@ button:active{transform:scale(.97)}
 .btn-new{background:linear-gradient(135deg,#FFD700,#ffb300);color:#2a1c00;box-shadow:0 8px 20px #ffb30044}
 .btn-undo{background:linear-gradient(135deg,#ffffff,#dfd8f4);color:#2b2547;box-shadow:0 8px 20px #00000033}
 .btn-add{background:linear-gradient(135deg,#FF4D6D,#c9184a);color:#fff;width:100%;max-width:420px;padding:15px;border:none;border-radius:16px;font-weight:900;font-size:17px;box-shadow:0 8px 20px #ff4d6d44}
-#win{position:fixed;inset:0;background:rgba(8,4,20,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#win{position:fixed;inset:0;background:rgba(8,4,20,.82);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
 #win.show{display:flex}
 .win-card{background:#fff;color:#241a3d;padding:24px;border-radius:26px;width:100%;max-width:340px;box-shadow:0 20px 50px #000000aa}
 .win-card h2{margin:6px 0}
@@ -147,7 +146,7 @@ function clickTube(i){
   var count = 1;
   for(var k = 1; k < from.length; k++){ if(from[k] === top) count++; else break; }
   var mv = Math.min(count, 4 - to.length);
-  history.push(JSON.stringify(tubes));
+  history.push({ s: JSON.stringify(tubes), m: moves });
   if(history.length > 80) history.shift();
   for(var m = 0; m < mv; m++) to.unshift(from.shift());
   selected = -1; moves++;
@@ -183,8 +182,9 @@ function nextLevel(){ newGame(); }
 
 function undo(){
   if(history.length === 0){ say('ما في حركة للرجوع ليها 😅', true); soundBad(); return; }
-  tubes = JSON.parse(history.pop());
-  if(moves > 0) moves--;
+  var last = history.pop();
+  tubes = JSON.parse(last.s);
+  moves = last.m;
   selected = -1;
   say('تراجعنا حركة ↩');
   soundMove(); draw();
@@ -192,7 +192,10 @@ function undo(){
 
 function addTube(){
   if(tubes.length >= 9){ say('كفاية كده — 9 أنابيب الحد الأقصى', true); soundBad(); return; }
-  history.push(JSON.stringify(tubes) + '|' + (moves));
+  history.push({ s: JSON.stringify(tubes), m: moves });
+  for(var i = 0; i < tubes.length; i++){
+    if(tubes[i].length === 4 && sameColor(tubes[i])){ /* عادي */ }
+  }
   tubes.push([]);
   selected = -1; soundMove(); draw();
   say('زدنا أنبوب فاضي 🫙');
