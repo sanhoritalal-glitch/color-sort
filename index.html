@@ -56,7 +56,7 @@ button:active{transform:scale(.97)}
 <script>
 var COLORS = ['#FF4D6D','#FFD700','#00C9A7','#4D96FF','#9B5DE5'];
 var START = [[3,0,4,2],[3,3,0,3],[4,2,4,1],[0,2,2,1],[],[],[1,1,4,0]];
-var tubes = [], selected = -1, moves = 0, score = 0, level = 1, history = [];
+var tubes = [], selected = -1, moves = 0, score = 0, level = 1, hist = [];
 var soundOn = true, audioCtx = null;
 var SITE = 'https://sanhoritalal-glitch.github.io/color-sort/';
 var best = Number(localStorage.getItem('sortBest') || 0);
@@ -146,8 +146,8 @@ function clickTube(i){
   var count = 1;
   for(var k = 1; k < from.length; k++){ if(from[k] === top) count++; else break; }
   var mv = Math.min(count, 4 - to.length);
-  history.push({ s: JSON.stringify(tubes), m: moves });
-  if(history.length > 80) history.shift();
+  hist.push({ s: JSON.stringify(tubes), m: moves });
+  if(hist.length > 80) hist.shift();
   for(var m = 0; m < mv; m++) to.unshift(from.shift());
   selected = -1; moves++;
   soundMove(); draw(); say('نقلنا ' + mv + ' 🎯');
@@ -173,7 +173,7 @@ function checkWin(){
 function newGame(){
   level++;
   loadRandom();
-  moves = 0; history = []; selected = -1;
+  moves = 0; hist = []; selected = -1;
   document.getElementById('win').classList.remove('show');
   say('مرحلة جديدة! رتب الألوان 🎯');
   draw();
@@ -181,8 +181,8 @@ function newGame(){
 function nextLevel(){ newGame(); }
 
 function undo(){
-  if(history.length === 0){ say('ما في حركة للرجوع ليها 😅', true); soundBad(); return; }
-  var last = history.pop();
+  if(hist.length === 0){ say('ما في حركة للرجوع ليها 😅', true); soundBad(); return; }
+  var last = hist.pop();
   tubes = JSON.parse(last.s);
   moves = last.m;
   selected = -1;
@@ -192,10 +192,7 @@ function undo(){
 
 function addTube(){
   if(tubes.length >= 9){ say('كفاية كده — 9 أنابيب الحد الأقصى', true); soundBad(); return; }
-  history.push({ s: JSON.stringify(tubes), m: moves });
-  for(var i = 0; i < tubes.length; i++){
-    if(tubes[i].length === 4 && sameColor(tubes[i])){ /* عادي */ }
-  }
+  hist.push({ s: JSON.stringify(tubes), m: moves });
   tubes.push([]);
   selected = -1; soundMove(); draw();
   say('زدنا أنبوب فاضي 🫙');
