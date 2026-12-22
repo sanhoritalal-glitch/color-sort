@@ -4,186 +4,213 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رتب الألوان - سنهوري</title>
+<meta name="description" content="لعبة رتب الألوان: انقل الألوان بين الأنابيب ورتب كل لون في أنبوب واحد — لعبة سنهوري!">
+<meta property="og:title" content="🎨 رتب الألوان">
+<meta property="og:description" content="انقل الألوان ورتبها — العب وتحدى أصحابك!">
+<meta property="og:theme-color" content="#150a2e">
+<meta property="og:url" content="https://sanhoritalal-glitch.github.io/color-sort/">
+<meta name="theme-color" content="#150a2e">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#1a0b2e;font-family:system-ui,sans-serif;color:white;text-align:center;padding:12px}
-.top{display:flex;justify-content:space-between;max-width:420px;margin:0 auto}
-.logo{font-size:22px;font-weight:900}.logo span{color:#FFD700}
-.pill{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-weight:800}
-.score-box{background:rgba(255,255,255,.15);border-radius:18px;max-width:420px;margin:12px auto;padding:10px;display:flex;justify-content:space-around}
-.score-box b{font-size:24px;color:#FFD700;display:block}
-#msg{font-weight:900;font-size:17px;color:#7CFFB2;min-height:28px;margin:8px 0}
-#tubes{background:#fff;border-radius:20px;padding:16px 6px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:420px;margin:0 auto}
-.tube{width:52px;height:165px;border:3px solid #333;border-top:none;border-radius:0 0 22px 22px;background:#f0f0f0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:5px 3px 6px;cursor:pointer}
-.tube.selected{transform:translateY(-12px);border-color:#FFD700;box-shadow:0 0 0 3px #FFD700;background:#FFF8DC}
-.color{width:40px;height:32px;border-radius:7px;margin:1px 0;border:1px solid rgba(0,0,0,.3);pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,#341161 0%,#150a2e 45%,#0c0620 100%);font-family:'Segoe UI',Tahoma,system-ui,sans-serif;color:#fff;text-align:center;padding:14px 12px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:420px;margin:0 auto 10px}
+.logo{font-size:23px;font-weight:900;letter-spacing:.2px}.logo span{color:#FFD700;text-shadow:0 0 14px rgba(255,215,0,.6)}
+.pill{background:linear-gradient(135deg,#ffffff33,#ffffff14);border:1px solid #ffffff30;padding:7px 13px;border-radius:999px;font-weight:800;font-size:14px}
+.score-box{background:linear-gradient(135deg,#ffffff22,#ffffff0d);border:1px solid #ffffff1f;border-radius:20px;max-width:420px;margin:12px auto;padding:12px 8px;display:flex;justify-content:space-around;box-shadow:0 10px 26px #00000045}
+.score-box small{font-size:12px;color:#c9c0ec}
+.score-box b{font-size:26px;color:#FFD700;display:block;line-height:1.2;text-shadow:0 0 12px rgba(255,215,0,.35)}
+#msg{font-weight:800;font-size:16px;color:#7CFFB2;min-height:26px;margin:6px 0 10px;transition:color .2s}
+#msg.warn{color:#ffb3b3}
+#tubes{background:linear-gradient(180deg,#ffffff,#eee9ff);border-radius:26px;padding:18px 8px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:420px;margin:0 auto;box-shadow:inset 0 2px 10px #00000012,0 16px 40px #00000055}
+.tube{width:50px;height:164px;border:3px solid #2b2547;border-top:none;border-radius:0 0 24px 24px;background:linear-gradient(180deg,#f7f4ff,#e4dcf8);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:5px 3px 6px;cursor:pointer;transition:transform .16s ease,border-color .16s,box-shadow .16s;touch-action:manipulation}
+.tube.selected{transform:translateY(-12px);border-color:#FFD700;box-shadow:0 0 0 3px #FFD700,0 10px 18px #00000033;background:linear-gradient(180deg,#fffdf0,#fff3c4)}
+.color{width:38px;height:32px;border-radius:8px;margin:1px 0;border:1px solid rgba(0,0,0,.28);pointer-events:none;box-shadow:inset 0 3px 4px rgba(255,255,255,.4),inset 0 -3px 4px rgba(0,0,0,.14)}
 .btns{display:flex;gap:10px;justify-content:center;max-width:420px;margin:14px auto}
-button{flex:1;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer}
-.btn-new{background:#FFD700;color:#222}.btn-undo{background:white;color:#333}
-.btn-add{background:#FF4D6D;color:white;width:100%;max-width:420px;padding:14px;border:none;border-radius:14px;font-weight:900;font-size:17px}
-#win{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99}
+button{flex:1;border:none;padding:14px;border-radius:16px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;transition:transform .1s ease,filter .15s}
+button:active{transform:scale(.97)}
+.btn-new{background:linear-gradient(135deg,#FFD700,#ffb300);color:#2a1c00;box-shadow:0 8px 20px #ffb30044}
+.btn-undo{background:linear-gradient(135deg,#ffffff,#dfd8f4);color:#2b2547;box-shadow:0 8px 20px #00000033}
+.btn-add{background:linear-gradient(135deg,#FF4D6D,#c9184a);color:#fff;width:100%;max-width:420px;padding:15px;border:none;border-radius:16px;font-weight:900;font-size:17px;box-shadow:0 8px 20px #ff4d6d44}
+#win{position:fixed;inset:0;background:rgba(8,4,20,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
 #win.show{display:flex}
-.win-card{background:white;color:#222;padding:24px;border-radius:24px;width:85%;max-width:340px}
-.win-card button{background:#7C3AED;color:white;width:100%;margin-top:10px;padding:13px;border:none;border-radius:12px;font-weight:900;font-size:16px}
+.win-card{background:#fff;color:#241a3d;padding:24px;border-radius:26px;width:100%;max-width:340px;box-shadow:0 20px 50px #000000aa}
+.win-card h2{margin:6px 0}
+.win-card p{margin:0 0 12px;color:#4a3d6b;font-weight:600}
+.win-card button{background:linear-gradient(135deg,#7C3AED,#5b21b6);color:#fff;width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;font-weight:900;font-size:16px}
+.win-card button.wa{background:linear-gradient(135deg,#25d366,#128c47)}
+.foot{opacity:.65;font-size:12px;margin-top:16px}
+.back{color:#FFD700;text-decoration:none;display:inline-block;margin-top:8px;font-weight:700}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">🎨 رتب <span>الألوان</span></div><div class="pill">🏆 سنهوري</div></div>
 <div class="score-box"><div><small>المرحلة</small><b id="level">1</b></div><div><small>النقاط</small><b id="score">0</b></div><div><small>الحركات</small><b id="moves">0</b></div></div>
 <div id="msg">دوس على أنبوب، بعدين دوس على أنبوب تاني! 🎯</div>
+<div id="tubes"></div>
 
-<div id="tubes">
-  <div class="tube"><div class="color" data-color="blue" style="background:#4D96FF"></div><div class="color" data-color="pink" style="background:#FF4D6D"></div><div class="color" data-color="purple" style="background:#9B5DE5"></div><div class="color" data-color="green" style="background:#00C9A7"></div></div>
-  <div class="tube"><div class="color" data-color="blue" style="background:#4D96FF"></div><div class="color" data-color="blue" style="background:#4D96FF"></div><div class="color" data-color="pink" style="background:#FF4D6D"></div><div class="color" data-color="blue" style="background:#4D96FF"></div></div>
-  <div class="tube"><div class="color" data-color="purple" style="background:#9B5DE5"></div><div class="color" data-color="green" style="background:#00C9A7"></div><div class="color" data-color="purple" style="background:#9B5DE5"></div><div class="color" data-color="gold" style="background:#FFD700"></div></div>
-  <div class="tube"><div class="color" data-color="pink" style="background:#FF4D6D"></div><div class="color" data-color="green" style="background:#00C9A7"></div><div class="color" data-color="green" style="background:#00C9A7"></div><div class="color" data-color="gold" style="background:#FFD700"></div></div>
-  <div class="tube"></div>
-  <div class="tube"></div>
-  <div class="tube"><div class="color" data-color="gold" style="background:#FFD700"></div><div class="color" data-color="gold" style="background:#FFD700"></div><div class="color" data-color="purple" style="background:#9B5DE5"></div><div class="color" data-color="pink" style="background:#FF4D6D"></div></div>
-</div>
-
-<div class="btns"><button class="btn-new" onclick="location.reload()">🔄 مرحلة جديدة</button><button class="btn-undo" onclick="undoMove()">↩ تراجع</button></div>
+<div class="btns"><button class="btn-new" onclick="newGame()">🔄 مرحلة جديدة</button><button class="btn-undo" onclick="undo()">↩ تراجع</button></div>
 <button class="btn-add" onclick="addTube()">➕ أنبوب إضافي</button>
-<div id="win"><div class="win-card"><div style="font-size:60px">🎉</div><h2>مبروووك! فزت!</h2><p>رتبت كل الألوان صح!</p><button onclick="location.reload()">العب تاني ➡️</button></div></div>
+<div id="win"><div class="win-card"><div style="font-size:58px">🎉</div><h2>مبروووك! فزت!</h2><p id="winText">رتبت كل الألوان صح!</p><button onclick="nextLevel()">المرحلة التالية ➡️</button><button class="wa" onclick="shareWin()">📢 شارك فوزك</button></div></div>
+<p class="foot">لعبة سنهوري • صوت التلج 🧊</p>
+<a class="back" href="https://sanhoritalal-glitch.github.io/my-website/">← صفحة الألعاب</a>
 
 <script>
-var selected=-1, moves=0, score=0, history=[], audioCtx=null;
-var colorHex={pink:'#FF4D6D',gold:'#FFD700',green:'#00C9A7',blue:'#4D96FF',purple:'#9B5DE5'};
+var COLORS = ['#FF4D6D','#FFD700','#00C9A7','#4D96FF','#9B5DE5'];
+var START = [[3,0,4,2],[3,3,0,3],[4,2,4,1],[0,2,2,1],[],[],[1,1,4,0]];
+var tubes = [], selected = -1, moves = 0, score = 0, level = 1, history = [];
+var soundOn = true, audioCtx = null;
+var SITE = 'https://sanhoritalal-glitch.github.io/color-sort/';
+var best = Number(localStorage.getItem('sortBest') || 0);
 
-// --- الصوت رجع ---
-function getAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function say(t, warn){ var m = document.getElementById('msg'); m.innerText = t; m.className = warn ? 'warn' : ''; }
+
+function getAudio(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; }
 function clink(freq, delay){
+  if(!soundOn) return;
   try{
-    var ctx=getAudio(); var t=ctx.currentTime+delay;
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='sine'; o.frequency.setValueAtTime(freq,t);
-    g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
-    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.2);
+    var ctx = getAudio(); var t = ctx.currentTime + delay;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.2);
   }catch(e){}
 }
-function soundSelect(){ clink(2800,0); }
-function soundMove(){ clink(3200,0); clink(2400,0.07); clink(3600,0.14); clink(2100,0.22); }
-function soundWin(){ clink(2800,0); clink(3400,0.12); clink(2600,0.24); clink(3800,0.36); clink(4200,0.5); }
-function soundBad(){ clink(900,0); }
+function soundSelect(){ clink(2800, 0); }
+function soundMove(){ clink(3200, 0); clink(2400, 0.07); clink(3600, 0.14); clink(2100, 0.22); }
+function soundWin(){ clink(2800, 0); clink(3400, 0.12); clink(2600, 0.24); clink(3800, 0.36); clink(4200, 0.5); }
+function soundBad(){ clink(900, 0); }
 
-function getTubes(){ return document.querySelectorAll('.tube'); }
-function getColors(tube){ return tube.querySelectorAll('.color'); }
-function topColorOf(tube){
-  var cols=getColors(tube);
-  if(cols.length===0) return null;
-  return cols[0].dataset.color;
-}
-function clearSelected(){
-  var tubes=getTubes();
-  for(var i=0;i<tubes.length;i++) tubes[i].classList.remove('selected');
-  selected=-1;
-}
-// احفظ شكل اللعبة قبل اي حركة
-function saveState(){
-  var tubes=getTubes(); var state=[];
-  for(var i=0;i<tubes.length;i++){
-    var cols=getColors(tubes[i]); var arr=[];
-    for(var k=0;k<cols.length;k++) arr.push(cols[k].dataset.color);
-    state.push(arr);
+function sameColor(arr){ for(var k = 1; k < arr.length; k++) if(arr[k] !== arr[0]) return false; return true; }
+
+function loadStart(){
+  tubes = [];
+  for(var i = 0; i < START.length; i++){
+    var t = [];
+    for(var j = 0; j < START[i].length; j++) t.push(COLORS[START[i][j]]);
+    tubes.push(t);
   }
-  history.push(state);
-  if(history.length>50) history.shift();
 }
-// ارجع الشكل المحفوظ
-function restoreState(state){
-  var box=document.getElementById('tubes');
-  box.innerHTML='';
-  for(var i=0;i<state.length;i++){
-    var tube=document.createElement('div'); tube.className='tube';
-    for(var k=0;k<state[i].length;k++){
-      var c=document.createElement('div'); c.className='color'; c.dataset.color=state[i][k]; c.style.background=colorHex[state[i][k]];
-      tube.appendChild(c);
+function loadRandom(){
+  var pool = [];
+  for(var c = 0; c < COLORS.length; c++) for(var n = 0; n < 4; n++) pool.push(COLORS[c]);
+  for(var i = pool.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  tubes = [];
+  for(var t = 0; t < 5; t++) tubes.push(pool.slice(t * 4, t * 4 + 4));
+  tubes.push([]); tubes.push([]);
+}
+
+function draw(){
+  var box = document.getElementById('tubes');
+  box.innerHTML = '';
+  for(var i = 0; i < tubes.length; i++){
+    var d = document.createElement('div');
+    d.className = 'tube' + (i === selected ? ' selected' : '');
+    d.setAttribute('data-i', i);
+    for(var j = 0; j < tubes[i].length; j++){
+      var c = document.createElement('div');
+      c.className = 'color';
+      c.style.background = 'linear-gradient(145deg,' + tubes[i][j] + ',' + shade(tubes[i][j]) + ')';
+      d.appendChild(c);
     }
-    box.appendChild(tube);
+    box.appendChild(d);
   }
-  clearSelected();
+  document.getElementById('level').innerText = level;
+  document.getElementById('score').innerText = score;
+  document.getElementById('moves').innerText = moves;
+}
+function shade(hex){
+  try{
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.max(0, (n >> 16) - 45), g = Math.max(0, ((n >> 8) & 255) - 45), b = Math.max(0, (n & 255) - 45);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }catch(e){ return hex; }
 }
 
 function clickTube(i){
   try{ getAudio(); }catch(e){}
-  var tubes=getTubes(); var tube=tubes[i];
-  if(!tube) return;
-  var colors=getColors(tube);
-  if(selected===-1){
-    if(colors.length===0) return;
-    if(colors.length===4){
-      var c0=colors[0].dataset.color;
-      var same=true; for(var k=1;k<4;k++) if(colors[k].dataset.color!==c0) same=false;
-      if(same) return;
-    }
-    selected=i; tube.classList.add('selected'); soundSelect();
-  } else {
-    if(selected===i){ clearSelected(); return; }
-    var from=tubes[selected]; var to=tube;
-    var fromColors=getColors(from); var toColors=getColors(to);
-    if(fromColors.length===0){ clearSelected(); return; }
-    var top=topColorOf(from);
-    if(toColors.length===4 || (toColors.length>0 && topColorOf(to)!==top)){
-      soundBad();
-      clearSelected(); selected=i; tube.classList.add('selected'); return;
-    }
-    saveState(); // سجل قبل ما تفرغ
-    var count=1;
-    for(var k=1;k<fromColors.length && fromColors[k].dataset.color===top;k++) count++;
-    var space=4-toColors.length; var move=Math.min(count,space);
-    for(var m=0;m<move;m++){
-      var first=from.firstElementChild;
-      if(!first) break;
-      to.prepend(first);
-    }
-    clearSelected();
-    moves++; document.getElementById('moves').innerText=moves;
-    soundMove();
-    checkWin();
+  if(selected === -1){
+    if(tubes[i].length === 0){ say('الأنبوب فاضي — اختر أنبوب فيه ألوان', true); return; }
+    if(tubes[i].length === 4 && sameColor(tubes[i])){ say('الأنبوب ده مرتب خلاص ✅'); return; }
+    selected = i; draw(); soundSelect();
+    say('اخترت الأنبوب — دوس على أنبوب تاني');
+    return;
   }
+  if(selected === i){ selected = -1; draw(); say('ألغينا الاختيار'); return; }
+  var from = tubes[selected], to = tubes[i];
+  if(from.length === 0){ selected = -1; draw(); return; }
+  if(to.length === 4){ soundBad(); selected = i; draw(); say('الأنبوب ده مليان — اختر أنبوب تاني', true); return; }
+  var top = from[0];
+  if(to.length > 0 && to[0] !== top){ soundBad(); selected = i; draw(); say('ما ينفع: اللون لازم يطابق اللي فوق أو يكون الأنبوب فاضي', true); return; }
+  var count = 1;
+  for(var k = 1; k < from.length; k++){ if(from[k] === top) count++; else break; }
+  var mv = Math.min(count, 4 - to.length);
+  history.push(JSON.stringify(tubes));
+  if(history.length > 80) history.shift();
+  for(var m = 0; m < mv; m++) to.unshift(from.shift());
+  selected = -1; moves++;
+  soundMove(); draw(); say('نقلنا ' + mv + ' 🎯');
+  checkWin();
 }
-// ده زر التراجع الصح: برجع حركة واحدة بس
-function undoMove(){
-  if(history.length===0){
-    document.getElementById('msg').innerText='مافي حركة ترجعها لسه! 😅';
-    soundBad(); return;
-  }
-  var last=history.pop();
-  restoreState(last);
-  if(moves>0) moves--;
-  document.getElementById('moves').innerText=moves;
-  document.getElementById('msg').innerText='رجعت حركة واحدة ↩';
-  soundMove();
-}
+
 function checkWin(){
-  var tubes=getTubes(); var done=true;
-  for(var i=0;i<tubes.length;i++){
-    var cols=getColors(tubes[i]);
-    if(cols.length===0) continue;
-    if(cols.length!==4) done=false;
-    else { var c0=cols[0].dataset.color; for(var k=1;k<4;k++) if(cols[k].dataset.color!==c0) done=false; }
+  var done = true;
+  for(var i = 0; i < tubes.length; i++){
+    var t = tubes[i];
+    if(t.length === 0) continue;
+    if(t.length !== 4 || !sameColor(t)){ done = false; break; }
   }
   if(done){
-    score+=150; document.getElementById('score').innerText=score;
+    score += 150;
+    if(score > best){ best = score; localStorage.setItem('sortBest', String(best)); }
+    document.getElementById('winText').innerText = 'خلصت المرحلة ' + level + ' في ' + moves + ' حركة — أحسن نتيجة: ' + best;
     document.getElementById('win').classList.add('show');
-    soundWin();
+    soundWin(); draw();
   }
 }
-function addTube(){
-  saveState(); // عشان التراجع يشيل الانبوب الاضافي برضو
-  clearSelected();
-  var box=document.getElementById('tubes');
-  var d=document.createElement('div'); d.className='tube';
-  box.appendChild(d);
-  soundMove();
-  document.getElementById('msg').innerText='تمت إضافة أنبوب جديد! كمّل لعب 🎯';
+
+function newGame(){
+  level++;
+  loadRandom();
+  moves = 0; history = []; selected = -1;
+  document.getElementById('win').classList.remove('show');
+  say('مرحلة جديدة! رتب الألوان 🎯');
+  draw();
 }
+function nextLevel(){ newGame(); }
+
+function undo(){
+  if(history.length === 0){ say('ما في حركة للرجوع ليها 😅', true); soundBad(); return; }
+  tubes = JSON.parse(history.pop());
+  if(moves > 0) moves--;
+  selected = -1;
+  say('تراجعنا حركة ↩');
+  soundMove(); draw();
+}
+
+function addTube(){
+  if(tubes.length >= 9){ say('كفاية كده — 9 أنابيب الحد الأقصى', true); soundBad(); return; }
+  history.push(JSON.stringify(tubes) + '|' + (moves));
+  tubes.push([]);
+  selected = -1; soundMove(); draw();
+  say('زدنا أنبوب فاضي 🫙');
+}
+
+function shareWin(){
+  var msg = 'رتبت الألوان المرحلة ' + level + ' في ' + moves + ' حركة 🎨🔥 تقدر تغلبني؟ ' + SITE;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
 document.getElementById('tubes').addEventListener('click', function(e){
-  var tube = e.target.closest('.tube');
-  if(!tube) return;
-  var tubes = getTubes();
-  for(var i=0;i<tubes.length;i++){ if(tubes[i]===tube){ clickTube(i); break; } }
+  var el = e.target;
+  while(el && el !== this && !(el.classList && el.classList.contains('tube'))) el = el.parentNode;
+  if(el && el !== this) clickTube(parseInt(el.getAttribute('data-i'), 10));
 });
+
+loadStart(); draw();
+fetch('https://abacus.jasoncameron.dev/hit/talal-sanhori-games/color-sort-plays').catch(function(){});
 </script>
 </body>
 </html>
