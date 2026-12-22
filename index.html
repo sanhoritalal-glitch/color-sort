@@ -9,12 +9,14 @@
 <meta property="og:description" content="انقل الألوان ورتبها — العب وتحدى أصحابك!">
 <meta property="og:url" content="https://sanhoritalal-glitch.github.io/color-sort/">
 <meta name="theme-color" content="#150a2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,#341161 0%,#150a2e 45%,#0c0620 100%);font-family:'Segoe UI',Tahoma,system-ui,sans-serif;color:#fff;text-align:center;padding:14px 12px 26px}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:420px;margin:0 auto 10px}
 .logo{font-size:23px;font-weight:900;letter-spacing:.2px}.logo span{color:#FFD700;text-shadow:0 0 14px rgba(255,215,0,.6)}
 .pill{background:linear-gradient(135deg,#ffffff33,#ffffff14);border:1px solid #ffffff30;padding:7px 13px;border-radius:999px;font-weight:800;font-size:14px}
+.snd{background:none;border:none;padding:0;margin-inline-start:6px;font-size:17px;cursor:pointer;flex:none}
 .score-box{background:linear-gradient(135deg,#ffffff22,#ffffff0d);border:1px solid #ffffff1f;border-radius:20px;max-width:420px;margin:12px auto;padding:12px 8px;display:flex;justify-content:space-around;box-shadow:0 10px 26px #00000045}
 .score-box small{font-size:12px;color:#c9c0ec}
 .score-box b{font-size:26px;color:#FFD700;display:block;line-height:1.2;text-shadow:0 0 12px rgba(255,215,0,.35)}
@@ -42,7 +44,7 @@ button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">🎨 رتب <span>الألوان</span></div><div class="pill">🏆 سنهوري</div></div>
+<div class="top"><div class="logo">🎨 رتب <span>الألوان</span></div><div class="pill">🏆 سنهوري <button class="snd" id="sndBtn" onclick="toggleSound()" title="الصوت">🔊</button></div></div>
 <div class="score-box"><div><small>المرحلة</small><b id="level">1</b></div><div><small>النقاط</small><b id="score">0</b></div><div><small>الحركات</small><b id="moves">0</b></div></div>
 <div id="msg">دوس على أنبوب، بعدين دوس على أنبوب تاني! 🎯</div>
 <div id="tubes"></div>
@@ -60,6 +62,7 @@ var tubes = [], selected = -1, moves = 0, score = 0, level = 1, hist = [];
 var soundOn = true, audioCtx = null;
 var SITE = 'https://sanhoritalal-glitch.github.io/color-sort/';
 var best = Number(localStorage.getItem('sortBest') || 0);
+if(localStorage.getItem('sortSound') === '0') soundOn = false;
 
 function say(t, warn){ var m = document.getElementById('msg'); m.innerText = t; m.className = warn ? 'warn' : ''; }
 
@@ -79,6 +82,12 @@ function soundMove(){ clink(3200, 0); clink(2400, 0.07); clink(3600, 0.14); clin
 function soundWin(){ clink(2800, 0); clink(3400, 0.12); clink(2600, 0.24); clink(3800, 0.36); clink(4200, 0.5); }
 function soundBad(){ clink(900, 0); }
 
+function toggleSound(){
+  soundOn = !soundOn;
+  localStorage.setItem('sortSound', soundOn ? '1' : '0');
+  document.getElementById('sndBtn').innerText = soundOn ? '🔊' : '🔇';
+}
+
 function sameColor(arr){ for(var k = 1; k < arr.length; k++) if(arr[k] !== arr[0]) return false; return true; }
 
 function loadStart(){
@@ -90,15 +99,35 @@ function loadStart(){
   }
 }
 function loadRandom(){
-  var pool = [];
-  for(var c = 0; c < COLORS.length; c++) for(var n = 0; n < 4; n++) pool.push(COLORS[c]);
-  for(var i = pool.length - 1; i > 0; i--){
-    var j = Math.floor(Math.random() * (i + 1));
-    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  for(var attempt = 0; attempt < 20; attempt++){
+    var pool = [];
+    for(var c = 0; c < COLORS.length; c++) for(var n = 0; n < 4; n++) pool.push(COLORS[c]);
+    for(var i = pool.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    tubes = [];
+    for(var t = 0; t < 5; t++) tubes.push(pool.slice(t * 4, t * 4 + 4));
+    tubes.push([]); tubes.push([]);
+    // ما نبدأ بلغز فيه أنبوب مرتب خلاص
+    var ready = false;
+    for(var k = 0; k < tubes.length; k++){ if(tubes[k].length === 4 && sameColor(tubes[k])) ready = true; }
+    if(!ready) return;
   }
-  tubes = [];
-  for(var t = 0; t < 5; t++) tubes.push(pool.slice(t * 4, t * 4 + 4));
-  tubes.push([]); tubes.push([]);
+}
+
+function save(){
+  try{ localStorage.setItem('sortSave', JSON.stringify({ t: tubes, m: moves, s: score, l: level })); }catch(e){}
+}
+function loadSave(){
+  try{
+    var s = JSON.parse(localStorage.getItem('sortSave') || 'null');
+    if(s && s.t && s.t.length >= 6 && s.t.length <= 9){
+      tubes = s.t; moves = s.m || 0; score = s.s || 0; level = s.l || 1;
+      return true;
+    }
+  }catch(e){}
+  return false;
 }
 
 function draw(){
@@ -119,6 +148,7 @@ function draw(){
   document.getElementById('level').innerText = level;
   document.getElementById('score').innerText = score;
   document.getElementById('moves').innerText = moves;
+  save();
 }
 function shade(hex){
   try{
@@ -209,7 +239,9 @@ document.getElementById('tubes').addEventListener('click', function(e){
   if(el && el !== this) clickTube(parseInt(el.getAttribute('data-i'), 10));
 });
 
-loadStart(); draw();
+if(!loadSave()) loadStart();
+draw();
+document.getElementById('sndBtn').innerText = soundOn ? '🔊' : '🔇';
 fetch('https://abacus.jasoncameron.dev/hit/talal-sanhori-games/color-sort-plays').catch(function(){});
 </script>
 </body>
