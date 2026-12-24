@@ -7,7 +7,7 @@
 <meta name="description" content="لعبة رتب الألوان: انقل الألوان بين الأنابيب ورتب كل لون في أنبوب واحد — لعبة سنهوري!">
 <meta property="og:title" content="🎨 رتب الألوان">
 <meta property="og:description" content="انقل الألوان ورتبها — العب وتحدى أصحابك!">
-<meta property="og:url" content="https://sanhoritalal-glitch.github.io/color-sort/">
+<meta property="og:url" content="https://talal-sanhori.github.io/color-sort/">
 <meta name="theme-color" content="#150a2e">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <style>
@@ -53,14 +53,14 @@ button:active{transform:scale(.97)}
 <button class="btn-add" onclick="addTube()">➕ أنبوب إضافي</button>
 <div id="win"><div class="win-card"><div style="font-size:58px">🎉</div><h2>مبروووك! فزت!</h2><p id="winText">رتبت كل الألوان صح!</p><button onclick="nextLevel()">المرحلة التالية ➡️</button><button class="wa" onclick="shareWin()">📢 شارك فوزك</button></div></div>
 <p class="foot">لعبة سنهوري • صوت التلج 🧊</p>
-<a class="back" href="https://sanhoritalal-glitch.github.io/my-website/">← صفحة الألعاب</a>
+<a class="back" href="https://talal-sanhori.github.io/talal_games/">← صفحة الألعاب</a>
 
 <script>
 var COLORS = ['#FF4D6D','#FFD700','#00C9A7','#4D96FF','#9B5DE5'];
 var START = [[3,0,4,2],[3,3,0,3],[4,2,4,1],[0,2,2,1],[],[],[1,1,4,0]];
 var tubes = [], selected = -1, moves = 0, score = 0, level = 1, hist = [];
 var soundOn = true, audioCtx = null;
-var SITE = 'https://sanhoritalal-glitch.github.io/color-sort/';
+var SITE = 'https://talal-sanhori.github.io/color-sort/';
 var best = Number(localStorage.getItem('sortBest') || 0);
 if(localStorage.getItem('sortSound') === '0') soundOn = false;
 
@@ -109,7 +109,6 @@ function loadRandom(){
     tubes = [];
     for(var t = 0; t < 5; t++) tubes.push(pool.slice(t * 4, t * 4 + 4));
     tubes.push([]); tubes.push([]);
-    // ما نبدأ بلغز فيه أنبوب مرتب خلاص
     var ready = false;
     for(var k = 0; k < tubes.length; k++){ if(tubes[k].length === 4 && sameColor(tubes[k])) ready = true; }
     if(!ready) return;
